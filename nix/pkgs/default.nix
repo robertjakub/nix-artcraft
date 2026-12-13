@@ -9,5 +9,6 @@ in
 
   deckcraft = pkgs.callPackage ./deckcraft/package.nix { inherit craft-fonts; };
   gridcraft = pkgs.callPackage ./gridcraft/package.nix { inherit craft-fonts; };
+  pdfcraft = pkgs.callPackage ./pdfcraft/package.nix { inherit craft-fonts craft-i18n; };
   wordcraft = pkgs.callPackage ./wordcraft/package.nix { inherit craft-fonts craft-i18n; };
 }

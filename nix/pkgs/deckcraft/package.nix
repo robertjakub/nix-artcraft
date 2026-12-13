@@ -39,6 +39,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
     # No upstream opt-out yet: https://github.com/storytold/craft-libs/issues/492
     substituteInPlace apps/deckcraft/src/main.rs \
       --replace-fail 'app.enable_update_checks();' '// app.enable_update_checks();'
+
+    # Upstream builds winit with default-features = false and only "x11", so the Wayland
+    # backend is compiled out. Enable it (dlopen'd at runtime, libs come from the wrapper).
+    substituteInPlace apps/deckcraft/Cargo.toml \
+      --replace-fail 'winit = { version = "0.30", default-features = false, features = ["x11"] }' \
+                     'winit = { version = "0.30", default-features = false, features = ["x11", "wayland", "wayland-dlopen"] }'
   '';
 
   # The apps embed the faces listed in CRAFT_FONTS_DIR/fonts/manifest.txt at build time

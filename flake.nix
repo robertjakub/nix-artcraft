@@ -26,6 +26,9 @@
 
       nixosModules = import ./nix/modules;
 
+      overlays.default = final: _prev:
+        import ./nix/pkgs { pkgs = final; };
+
       devShells = forAllSystems ({ pkgs, ... }: {
         default = pkgs.mkShell {
           packages = with pkgs; [

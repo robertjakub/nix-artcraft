@@ -56,9 +56,20 @@ rustPlatform.buildRustPackage (finalAttrs: {
     CRAFT_FONTS_REQUIRED = "1";
     CRAFT_I18N_DIR = craft-i18n;
     CRAFT_I18N_REQUIRED = "1";
-    # The builder sets AWS_LC_SYS_USE_SYSTEM=1, but no system AWS-LC is installed; build it from source.
-    AWS_LC_SYS_USE_SYSTEM = "0";
   };
+
+  # The release profile (lto = "thin", codegen-units = 1) runs out of memory linking on the 11 GB
+  # aarch64 builder; trade some runtime optimisation for a link that fits.
+  env.CARGO_PROFILE_RELEASE_LTO = "off";
+  env.CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
+  # Fewer parallel rustc processes keep peak memory under the 11 GB of the aarch64 builder.
+  env.CARGO_BUILD_JOBS = "2";
+
+  # The builder exports AWS_LC_SYS_USE_SYSTEM=1 but no system AWS-LC is installed. aws-lc-sys
+  # treats the variable as set, so unset it to build AWS-LC from source.
+  preBuild = ''
+    unset AWS_LC_SYS_USE_SYSTEM
+  '';
 
   cargoBuildFlags = [
     "-p"

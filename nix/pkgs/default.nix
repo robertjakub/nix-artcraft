@@ -17,4 +17,12 @@ in
     inherit craft-fonts craft-i18n;
     wasm-bindgen-cli = wasm-bindgen-cli-0-2-129;
   };
+  gridcraft-web = pkgs.callPackage ./gridcraft-web/package.nix {
+    inherit craft-fonts;
+    wasm-bindgen-cli = wasm-bindgen-cli-0-2-129;
+  };
+  deckcraft-web = pkgs.callPackage ./deckcraft-web/package.nix {
+    inherit craft-fonts;
+    wasm-bindgen-cli = wasm-bindgen-cli-0-2-129;
+  };
 }

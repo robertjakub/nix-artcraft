@@ -1,0 +1,23 @@
+--- a/apps/gridcraft/src/main.rs
++++ b/apps/gridcraft/src/main.rs
+@@ -602,6 +602,20 @@
+             }),
+         )
+     };
++    // Raspberry Pi 5 (V3D 7.1) caps some limits below egui's desktop defaults.
++    // Clamp the requested limits to what the adapter supports; desktop GPUs that
++    // meet the defaults keep them unchanged.
++    let mut options = options;
++    if let eframe::egui_wgpu::WgpuSetup::CreateNew(setup) = &mut options.wgpu_options.wgpu_setup {
++        let default_descriptor = setup.device_descriptor.clone();
++        setup.device_descriptor = std::sync::Arc::new(move |adapter: &eframe::wgpu::Adapter| {
++            let mut descriptor = default_descriptor(adapter);
++            descriptor.required_limits = descriptor
++                .required_limits
++                .or_worse_values_from(&adapter.limits());
++            descriptor
++        });
++    }
+     let result = run(options);
+     // A graphics error before the app existed: start once more with the other backend (eframe
+     // reuses its event loop for the second run). Errors after that, or from winit, are returned.

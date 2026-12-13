@@ -1,0 +1,11 @@
+--- a/crates/fonts/src/fontdb/names.rs
++++ b/crates/fonts/src/fontdb/names.rs
+@@ -295,6 +295,8 @@
+         }
+     } else {
+         dirs.extend(["/usr/share/fonts", "/usr/local/share/fonts"].map(Into::into));
++        // NixOS: fonts.packages are linked here, not under /usr/share/fonts.
++        dirs.push("/run/current-system/sw/share/X11/fonts".into());
+         if let Some(h) = &home {
+             dirs.push(h.join(".fonts"));
+             dirs.push(h.join(".local/share/fonts"));

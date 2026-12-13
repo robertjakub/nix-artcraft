@@ -10,7 +10,6 @@
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
 
@@ -23,10 +22,7 @@
     in
     {
       packages = forAllSystems ({ pkgs, ... }:
-        let
-          custom = import ./nix/pkgs { inherit pkgs; };
-        in
-        custom // { default = custom.nix-artcraft; });
+        import ./nix/pkgs { inherit pkgs; });
 
       nixosModules = import ./nix/modules;
 

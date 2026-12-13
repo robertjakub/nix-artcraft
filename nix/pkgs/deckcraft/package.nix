@@ -95,7 +95,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   # Let winit/wgpu find the GPU and display libraries at runtime.
   postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
+    # Start on native Wayland even when DISPLAY is set (DeckCraft otherwise picks X11).
     wrapProgram $out/bin/deckcraft \
+      --set DECKCRAFT_WAYLAND 1 \
       --prefix LD_LIBRARY_PATH : ${
         lib.makeLibraryPath [
           libxkbcommon

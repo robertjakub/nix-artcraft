@@ -1,8 +1,7 @@
 # nix-artcraft
 
-Nix flake that packages the Craft applications (`deckcraft`, `gridcraft`,
-`pdfcraft`, `wordcraft`, and their browser `-web` builds) plus shared
-dependencies (`craft-fonts`, `craft-i18n`).
+Nix flake that packages the selected Craft applications (and their browser
+`-web` builds) plus shared dependencies (`craft-fonts`, `craft-i18n`).
 
 Supported systems: `x86_64-linux`, `aarch64-linux`, `aarch64-darwin`.
 

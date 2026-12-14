@@ -4,7 +4,7 @@ let
   craft-fonts = pkgs.callPackage ./craft-fonts/package.nix { };
   craft-i18n = pkgs.callPackage ./craft-i18n/package.nix { };
   # Pinned to the wasm-bindgen version the upstream web builds' Cargo.lock files use.
-  wasm-bindgen-cli-0-2-129 = pkgs.callPackage ./wasm-bindgen-cli/package.nix { };
+  wasm-bindgen-cli-0-2-129 = pkgs.wasm-bindgen-cli_0_2_129;
 in
 {
   inherit craft-fonts craft-i18n;

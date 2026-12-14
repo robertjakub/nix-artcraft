@@ -10,8 +10,17 @@ in
   inherit craft-fonts craft-i18n;
 
   deckcraft = pkgs.callPackage ./deckcraft/package.nix { inherit craft-fonts; };
+  figcraft = pkgs.callPackage ./figcraft/package.nix { inherit craft-fonts craft-i18n; };
+  figcraft-web = pkgs.callPackage ./figcraft-web/package.nix {
+    inherit craft-fonts craft-i18n;
+    wasm-bindgen-cli = wasm-bindgen-cli-0-2-129;
+  };
   gridcraft = pkgs.callPackage ./gridcraft/package.nix { inherit craft-fonts; };
   pdfcraft = pkgs.callPackage ./pdfcraft/package.nix { inherit craft-fonts craft-i18n; };
+  pdfcraft-web = pkgs.callPackage ./pdfcraft-web/package.nix {
+    inherit craft-fonts craft-i18n;
+    wasm-bindgen-cli = wasm-bindgen-cli-0-2-129;
+  };
   wordcraft = pkgs.callPackage ./wordcraft/package.nix { inherit craft-fonts craft-i18n; };
   wordcraft-web = pkgs.callPackage ./wordcraft-web/package.nix {
     inherit craft-fonts craft-i18n;

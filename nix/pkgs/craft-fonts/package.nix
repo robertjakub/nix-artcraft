@@ -30,6 +30,10 @@ stdenvNoCC.mkDerivation {
   meta = {
     description = "Shared font bundle for the Crafting Apps (CRAFT_FONTS_DIR)";
     homepage = "https://github.com/storytold/craft-fonts";
+    license = lib.licenses.OR [
+      lib.licenses.mit
+      lib.licenses.asl20
+    ];
     platforms = lib.platforms.all;
   };
 }

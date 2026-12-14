@@ -6,16 +6,23 @@ dependencies (`craft-fonts`, `craft-i18n`).
 
 Supported systems: `x86_64-linux`, `aarch64-linux`, `aarch64-darwin`.
 
+The packages include fixes for Raspberry Pi 5 (`aarch64-linux`). On Wayland
+compositors the native apps should run under Wayland, which is the preferred
+display backend.
+
 ## Packages
 
 | Attribute | Description |
 | --- | --- |
 | `deckcraft` | Deck application (native, Wayland by default) |
 | `gridcraft` | Grid application (native) |
+| `figcraft` | FigCraft interface design and prototyping (native) |
 | `pdfcraft` | PDF application (native) |
 | `wordcraft` | Word-processing application (native) |
-| `gridcraft-web` | Browser (wasm) build of gridcraft |
 | `deckcraft-web` | Browser (wasm) build of deckcraft |
+| `figcraft-web` | Browser (wasm) build of figcraft |
+| `gridcraft-web` | Browser (wasm) build of gridcraft |
+| `pdfcraft-web` | Browser (wasm) build of pdfcraft |
 | `wordcraft-web` | Browser (wasm) build of wordcraft |
 | `craft-fonts` | Shared font package used by the apps |
 | `craft-i18n` | Shared translation data used by the apps |
@@ -63,7 +70,7 @@ Add the input:
 
 ```nix
 {
-  inputs.artcraft.url = "github:<owner>/nix-artcraft";
+  inputs.artcraft.url = "github:robertjakub/nix-artcraft";
 
   outputs = { self, nixpkgs, artcraft }: {
     # Direct package reference
@@ -72,12 +79,34 @@ Add the input:
 }
 ```
 
-Or use the overlay to expose the packages in your own `pkgs`:
+Or use the overlay to expose the packages under your own `pkgs.artcraft` namespace.
+A complete NixOS `flake.nix` you can copy and adapt:
 
 ```nix
-nixpkgs.overlays = [ artcraft.overlays.default ];
-environment.systemPackages = [ pkgs.deckcraft pkgs.pdfcraft ];
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    artcraft.url = "github:robertjakub/nix-artcraft";
+  };
+
+  outputs = { self, nixpkgs, artcraft }: {
+    nixosConfigurations.<hostname> = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";   # or aarch64-linux, e.g. Raspberry Pi 5
+      modules = [
+        ({ pkgs, ... }: {
+          nixpkgs.overlays = [ artcraft.overlays.default ];
+          environment.systemPackages = [
+            pkgs.artcraft.deckcraft
+            pkgs.artcraft.pdfcraft
+          ];
+        })
+      ];
+    };
+  };
+}
 ```
+
+Replace `<hostname>` with your machine's hostname.
 
 ### NixOS modules
 

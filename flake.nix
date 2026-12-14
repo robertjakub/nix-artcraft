@@ -26,6 +26,9 @@
 
       nixosModules = import ./nix/modules;
 
+      apps = forAllSystems ({ pkgs, ... }:
+        import ./nix/apps { inherit pkgs; });
+
       overlays.default = final: _prev: {
         artcraft = import ./nix/pkgs { pkgs = final; };
       };

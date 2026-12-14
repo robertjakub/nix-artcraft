@@ -39,7 +39,7 @@
         };
       });
 
-      formatter = forAllSystems ({ pkgs, ... }: pkgs.nixpkgs-fmt);
+      formatter = forAllSystems ({ pkgs, ... }: pkgs.writeShellScriptBin "formatter" ''exec ${pkgs.nixpkgs-fmt}/bin/nixpkgs-fmt "''${@:-.}"'');
 
       checks = forAllSystems ({ pkgs, system }: {
         build = self.packages.${system}.default;

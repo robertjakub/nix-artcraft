@@ -25,6 +25,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
     hash = "sha256-vcvNrNpdFQax5gHxdKYmHoQA6qP/t3+eSxmdXcJI41A=";
   };
 
+  # Raspberry Pi 5 (V3D 7.1): clamp the requested wgpu limits to the adapter's on every start.
+  patches = [
+    ./figcraft-raspi5-limits.patch
+  ];
+
   # One hash for the whole vendored tree, git dependencies included.
   cargoHash = "sha256-rFFe6BVyX3Hks53i1uLtU9gfnrGGB+b0Bd8//Hu5kfc=";
 

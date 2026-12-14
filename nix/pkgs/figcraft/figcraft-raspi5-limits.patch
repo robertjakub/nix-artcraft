@@ -1,0 +1,37 @@
+--- a/apps/figcraft/src/graphics.rs
++++ b/apps/figcraft/src/graphics.rs
+@@ -149,14 +149,26 @@
+     instance.flags = instance.flags.difference(InstanceFlags::VALIDATION_INDIRECT_CALL).with_env();
+     let gpu = if attempt.fast { PowerPreference::HighPerformance } else { PowerPreference::LowPower };
+     create.power_preference = PowerPreference::from_env().unwrap_or(gpu);
+-    if attempt.lower {
+-        create.device_descriptor = Arc::new(|adapter| wgpu::DeviceDescriptor {
+-            label: Some("egui wgpu device"),
+-            // The window's surface still needs textures as large as the adapter allows.
+-            required_limits: Limits::downlevel_webgl2_defaults().using_resolution(adapter.limits()),
+-            ..Default::default()
+-        });
+-    }
++    // Raspberry Pi 5 (V3D 7.1) caps some limits below egui's desktop defaults. Clamp the
++    // requested limits of every attempt to what the adapter supports, so the first start
++    // does not fail on e.g. max_inter_stage_shader_variables (16 > 15). Desktop GPUs that
++    // meet the defaults keep them unchanged.
++    let lower = attempt.lower;
++    let default_descriptor = create.device_descriptor.clone();
++    create.device_descriptor = Arc::new(move |adapter| {
++        let mut descriptor = if lower {
++            wgpu::DeviceDescriptor {
++                label: Some("egui wgpu device"),
++                // The window's surface still needs textures as large as the adapter allows.
++                required_limits: Limits::downlevel_webgl2_defaults().using_resolution(adapter.limits()),
++                ..Default::default()
++            }
++        } else {
++            default_descriptor(adapter)
++        };
++        descriptor.required_limits = descriptor.required_limits.or_worse_values_from(&adapter.limits());
++        descriptor
++    });
+ }
+ 
+ /// The attempts of this run and which one it is.

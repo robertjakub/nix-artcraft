@@ -63,6 +63,26 @@ nix develop
 nix fmt
 ```
 
+### Update package versions
+
+`nix run .#update` refreshes the pins in `nix/pkgs`:
+
+- Tag-pinned packages move to the latest GitHub release.
+- `craft-fonts`, `craft-i18n` and `craft-libs` move to the default-branch HEAD.
+  `craft-i18n` also gets a `0-unstable-<date>` version.
+- `cargoHash` and the wordcraft vendor hash are recomputed by a build.
+
+```sh
+nix run .#update -- --dry-run          # show what would change, change nothing
+nix run .#update                       # update every package
+nix run .#update -- wordcraft-web      # update only the named entries
+```
+
+Set `GITHUB_TOKEN` to avoid GitHub API rate limits. Review the result with
+`git diff -- nix/pkgs`, then build the changed packages. The nixpkgs input
+(`flake.lock`) and the harfbuzz fork rev used by wordcraft are not updated;
+update them manually with `nix flake update` and by editing `wordcraft/package.nix`.
+
 ### Use from another flake
 
 Add the input:

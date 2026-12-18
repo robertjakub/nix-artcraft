@@ -16,13 +16,13 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "figcraft";
-  version = "0.20.0";
+  version = "0.21.0";
 
   src = fetchFromGitHub {
     owner = "storytold";
     repo = "figcraft";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-vcvNrNpdFQax5gHxdKYmHoQA6qP/t3+eSxmdXcJI41A=";
+    hash = "sha256-F+CzXNqaA/yLT0onPRD2HHuadmYz6c1ysQxkIc4rBEQ=";
   };
 
   # Raspberry Pi 5 (V3D 7.1): clamp the requested wgpu limits to the adapter's on every start.
@@ -31,7 +31,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
 
   # One hash for the whole vendored tree, git dependencies included.
-  cargoHash = "sha256-rFFe6BVyX3Hks53i1uLtU9gfnrGGB+b0Bd8//Hu5kfc=";
+  cargoHash = "sha256-GGhA2mxvjVB05c9dg1zASZlaEO6rLng1Pc6iLvQibBE=";
 
   # Drop [patch.crates-io] entries that Cargo.lock only lists as patch.unused.
   postPatch = ''

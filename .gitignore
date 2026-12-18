@@ -1,0 +1,5 @@
+# Nix eval/fetcher caches created by `nix build` inside the repo
+.cache/
+
+# Flake output symlink from `nix build`/`nix run`
+result

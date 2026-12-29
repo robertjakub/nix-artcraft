@@ -5,6 +5,11 @@
 # tag: the newest GitHub release is pinned (version + src hash).
 # rev: the default-branch HEAD commit is pinned (rev + src hash, and the
 #      0-unstable-<date> version when the package uses one).
+# rev with a fourth SOURCES field (the app repo): the rev that the app's
+#      Cargo.toml [patch.crates-io] section declares for the dependency at
+#      the app's pinned version tag is pinned instead, so the dependency
+#      stays compatible with the app release (craft-libs for pdfcraft and
+#      pdfcraft-web).
 # Afterwards every changed package gets its cargoHash (or the vendor hash of
 # a cargoDeps fetchCargoVendor block) recomputed by a build with a fake hash.
 
@@ -38,7 +43,7 @@ if [ ! -f flake.nix ] || [ ! -d nix/pkgs ]; then
   exit 1
 fi
 
-# package directory | GitHub repo | kind
+# package directory | GitHub repo | kind [| app repo declaring the rev]
 SOURCES='craft-fonts|craft-fonts|rev
 craft-i18n|craft-i18n|rev
 deckcraft|deckcraft|tag
@@ -48,9 +53,9 @@ figcraft-web|figcraft|tag
 gridcraft|gridcraft|tag
 gridcraft-web|gridcraft|tag
 pdfcraft|pdfcraft|tag
-pdfcraft|craft-libs|rev
+pdfcraft|craft-libs|rev|pdfcraft
 pdfcraft-web|pdfcraft|tag
-pdfcraft-web|craft-libs|rev
+pdfcraft-web|craft-libs|rev|pdfcraft
 wordcraft|wordcraft|tag
 wordcraft-web|wordcraft|tag'
 
@@ -122,6 +127,21 @@ latest_rev() {
   git ls-remote "https://github.com/$ORG/$1.git" HEAD | head -n1 | cut -f1
 }
 
+# The rev that the app repo's Cargo.toml [patch.crates-io] section declares
+# for dep $2 at tag v$3 (the section the package's vendor redirect mirrors).
+# Fails unless the section names exactly one rev for the dependency.
+declared_rev() {
+  local app=$1 dep=$2 ver=$3 toml revs count
+  toml=$(curl -fsSL "https://raw.githubusercontent.com/$ORG/$app/v$ver/Cargo.toml" 2>/dev/null) || return 1
+  revs=$(printf '%s\n' "$toml" |
+    awk '/^\[patch\.crates-io\]/{inp=1; next} /^\[/{inp=0} inp' |
+    grep -F "github.com/$ORG/$dep" |
+    sed -nE 's/.*rev = "([0-9a-f]{40})".*/\1/p' | sort -u)
+  count=$(printf '%s\n' "$revs" | grep -c .)
+  [ "$count" = 1 ] || return 1
+  printf '%s\n' "$revs"
+}
+
 commit_date() {
   local date
   date=$(curl -fsSL "${auth[@]}" "https://api.github.com/repos/$ORG/$1/commits/$2" |
@@ -164,8 +184,8 @@ rewrite() {
 }
 
 update_entry() {
-  local dir=$1 repo=$2 kind=$3 file="$PKG_DIR/$1/package.nix"
-  local tag new_version cur sha date hash newver
+  local dir=$1 repo=$2 kind=$3 declared_in=$4 file="$PKG_DIR/$1/package.nix"
+  local tag new_version cur sha date hash newver appver
 
   if [ "$kind" = tag ]; then
     tag=$(latest_tag "$repo")
@@ -180,16 +200,26 @@ update_entry() {
     hash=$(prefetch "https://github.com/$ORG/$repo/archive/$tag.tar.gz")
     rewrite "$file" "= fetchFromGitHub {" "$repo" "" "$hash" "" "$new_version"
   else
-    sha=$(latest_rev "$repo")
+    if [ -n "$declared_in" ]; then
+      appver=$(current_version "$file")
+      sha=$(declared_rev "$declared_in" "$repo" "$appver") || {
+        log "$dir ($repo): could not read the rev that $declared_in v$appver declares for $repo"
+        return 1
+      }
+    else
+      sha=$(latest_rev "$repo")
+    fi
     cur=$(current_rev "$file" "$repo")
     if [ -z "$sha" ] || [ "$sha" = "$cur" ]; then
       log "$dir ($repo): up to date at ${cur:0:12}"
       return 0
     fi
-    date=$(commit_date "$repo" "$sha")
     newver=""
     if grep -q '^  version = "0-unstable-' "$file"; then
-      newver="0-unstable-$date"
+      date=$(commit_date "$repo" "$sha")
+      if [ -n "$date" ]; then
+        newver="0-unstable-$date"
+      fi
     fi
     log "$dir ($repo): ${cur:0:12} -> ${sha:0:12}${newver:+ (version $newver)}"
     if [ "$DRY_RUN" = 1 ]; then return 0; fi
@@ -239,12 +269,12 @@ refresh_cargo() {
   log "$dir: dependency hash -> $got"
 }
 
-while IFS='|' read -r dir repo kind; do
+while IFS='|' read -r dir repo kind declared_in; do
   [ -z "$dir" ] && continue
   if [ "$ONLY" != " " ] && [[ "$ONLY" != *" $dir "* ]]; then
     continue
   fi
-  if ! update_entry "$dir" "$repo" "$kind"; then
+  if ! update_entry "$dir" "$repo" "$kind" "$declared_in"; then
     log "$dir ($repo): update failed"
     FAILED="$FAILED$dir/$repo "
   fi

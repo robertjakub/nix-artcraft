@@ -9,13 +9,13 @@
 # simplified-chinese manifests) into the binary. Pinned to a commit, since the repo has no tags.
 stdenvNoCC.mkDerivation {
   pname = "craft-fonts";
-  version = "0-unstable-2026-12-13";
+  version = "0-unstable-2026-12-29";
 
   src = fetchFromGitHub {
     owner = "storytold";
     repo = "craft-fonts";
-    rev = "24784f1552471dad877558495d2f3acfc50430c5";
-    hash = "sha256-TbPKMTDVKYPhPsm8tmvWiNGtFAUpJ2nzSbuU5sW3zss=";
+    rev = "1e673feb67de59af0a2449277c7381822247298a";
+    hash = "sha256-OR2NSOJtWVHOOHicpEkJXkT1lwDZ0x8lYoQ7clnR8lk=";
   };
 
   dontBuild = true;

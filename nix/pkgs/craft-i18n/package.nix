@@ -9,13 +9,13 @@
 # Pinned to a commit, since the repo has no tags.
 stdenvNoCC.mkDerivation {
   pname = "craft-i18n";
-  version = "0-unstable-2026-11-11";
+  version = "0-unstable-2026-12-29";
 
   src = fetchFromGitHub {
     owner = "storytold";
     repo = "craft-i18n";
-    rev = "74e77706491d260c868bec6df686f92b90baae38";
-    hash = "sha256-DdiTpSIguH9XU5TdonpqB/CLvtpX6Bt10Sub4DL2AMs=";
+    rev = "215298b31347ea2dbec43179032947458ee1ffdd";
+    hash = "sha256-SAlflMvdqe4JrE5VcaZc41dRvQBYZ5qkMgyAzoM9/As=";
   };
 
   dontBuild = true;

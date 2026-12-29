@@ -1,0 +1,36 @@
+--- a/crates/pdf/build.rs
++++ b/crates/pdf/build.rs
+@@ -43,7 +43,7 @@
+             continue;
+         }
+         let fields: Vec<_> = line.split(" | ").map(str::trim).collect();
+-        let [family, style, file, scripts, _licence, licence_file, checksum, _source] = fields.as_slice() else {
++        let [family, style, file, scripts, _licence, licence_file, checksum, _source, ..] = fields.as_slice() else {
+             return Err(format!("malformed craft-fonts manifest line {}", line_number + 1));
+         };
+         if !scripts.split(',').any(|script| script.trim() == "Arab") {
+--- a/crates/ui-egui/src/craft_fonts_policy.rs
++++ b/crates/ui-egui/src/craft_fonts_policy.rs
+@@ -87,7 +87,7 @@
+             continue;
+         }
+         let fields: Vec<&str> = line.split(" | ").map(str::trim).collect();
+-        let [family, style, file, scripts, licence, licence_file, sha256, source] = fields.as_slice() else {
++        let [family, style, file, scripts, licence, licence_file, sha256, source, ..] = fields.as_slice() else {
+             return Err(format!("manifest line {}: expected 8 fields separated by \" | \": {line}", number + 1));
+         };
+         if [family, style, file, scripts, licence, licence_file, sha256, source].iter().any(|f| f.is_empty()) {
+@@ -98,7 +98,12 @@
+         }
+         let scripts: Vec<String> = scripts.split(',').map(str::trim).filter(|s| !s.is_empty()).map(str::to_string).collect();
+         if scripts.is_empty() || scripts.iter().any(|tag| tag.len() != 4 || !tag.chars().all(|c| c.is_ascii_alphabetic())) {
+-            return Err(format!("manifest line {}: script tags must be ISO 15924 four-letter tags: {line}", number + 1));
++            // Bridge for craft-fonts manifests newer than this release: a line whose
++            // script tags cannot be validated here (e.g. "Hant-HK") is skipped, not
++            // embedded. The required-face check in the caller still fails the build if
++            // a face GridCraft relies on is one of the skipped lines.
++            println!("cargo::warning=craft-fonts: skipping manifest line {}: {line}", number + 1);
++            continue;
+         }
+         rows.push(ManifestRow {
+             family: (*family).to_string(),

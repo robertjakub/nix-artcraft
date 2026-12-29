@@ -23,6 +23,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # Same lockfile as the native package, so the vendored dependencies are identical.
   cargoHash = "sha256-MY7wXgsN56KZfD17jvzUGlhUirce83R1KZp/VmsyOoo=";
 
+  # The ui-egui build script parses the same craft-fonts manifest; accept its optional
+  # ninth field (see the comment in ../gridcraft/package.nix).
+  patches = [
+    ../gridcraft/gridcraft-manifest-role-field.patch
+  ];
+
   # Drop [patch.crates-io] entries that Cargo.lock only lists as patch.unused.
   postPatch = ''
     sed -i -E '/^(egui_demo_lib|egui_inspection|egui_system_font_provider) = \{ git = /d' Cargo.toml

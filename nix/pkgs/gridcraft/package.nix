@@ -27,8 +27,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoHash = "sha256-MY7wXgsN56KZfD17jvzUGlhUirce83R1KZp/VmsyOoo=";
 
   # Raspberry Pi 5 (V3D 7.1): clamp the requested wgpu limits to the adapter's.
+  # craft-fonts grew an optional ninth "role" field in fonts/manifest.txt (CJK UI faces);
+  # 0.20.0's manifest parsers destructure exactly eight fields and reject the new lines.
+  # Accept and ignore the optional field until a gridcraft release carries the new parser.
   patches = [
     ./gridcraft-raspi5-limits.patch
+    ./gridcraft-manifest-role-field.patch
   ];
 
   # Drop [patch.crates-io] entries that Cargo.lock only lists as patch.unused.

@@ -11,21 +11,21 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "deckcraft-web";
-  version = "0.20.0";
+  version = "0.21.0";
 
   src = fetchFromGitHub {
     owner = "storytold";
     repo = "deckcraft";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-VnxdvFL2BnUz8tuuaynazPCet/RxPgy+uAv4kXY5AGk=";
+    hash = "sha256-rx1P4ImOBq0VhUF0Iv3TJWSLjE/VZyrfCeqeIxTsOoY=";
   };
 
   # Same lockfile as the native package, so the vendored dependencies are identical.
-  cargoHash = "sha256-JpncnX153QBLRVOLgAA0dhv20Xtju5SVFFCi1pxdBRw=";
+  cargoHash = "sha256-/y5Pwj9ZdlA2XCwJE8ScIpLpPZ7fdXyuXtUqu0y0DRg=";
 
   # Drop [patch.crates-io] entries that Cargo.lock only lists as patch.unused.
   postPatch = ''
-    sed -i -E '/^(egui_demo_lib|egui_inspection|egui_system_font_provider) = \{ git = /d' Cargo.toml
+    sed -i -E '/^(egui_demo_lib|egui_extras|egui_inspection|egui_system_font_provider) = \{ git = /d' Cargo.toml
   '';
 
   # The app embeds the faces listed in CRAFT_FONTS_DIR/fonts/manifest.txt at build time.
